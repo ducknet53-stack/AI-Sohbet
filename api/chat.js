@@ -59,8 +59,20 @@ module.exports = async (req, res) => {
 
     const rawMaxTokens = Number(body.max_tokens);
     const safeMaxTokens = Number.isFinite(rawMaxTokens)
-      ? Math.min(220, Math.max(60, Math.floor(rawMaxTokens)))
-      : 120;
+      ? Math.min(600, Math.max(240, Math.floor(rawMaxTokens)))
+      : 320;
+
+    const payload = {
+      model: safeModel,
+      temperature: safeTemp,
+      max_tokens: safeMaxTokens,
+      tool_choice: "none",
+      messages
+    };
+
+    if (safeModel.startsWith("openai/gpt-oss-")) {
+      payload.reasoning_effort = "low";
+    }
 
     const groqRes = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
@@ -70,13 +82,7 @@ module.exports = async (req, res) => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`
         },
-        body: JSON.stringify({
-          model: safeModel,
-          temperature: safeTemp,
-          max_tokens: safeMaxTokens,
-          tool_choice: "none",
-          messages
-        })
+        body: JSON.stringify(payload)
       }
     );
 
@@ -95,9 +101,13 @@ module.exports = async (req, res) => {
       });
     }
 
-    const rawContent = parsed?.choices?.[0]?.message?.content?.trim() || "";
+    const msg = parsed?.choices?.[0]?.message || {};
+    const rawContent =
+      (typeof msg.content === "string" ? msg.content.trim() : "") ||
+      (typeof msg.reasoning === "string" ? msg.reasoning.trim() : "");
+
     const cleaned = sanitizeModelOutput(rawContent);
-    const content = cleaned || rawContent || "😶";
+    const content = cleaned || rawContent || "(Yanıt alınamadı)";
 
     return res
       .status(200)
