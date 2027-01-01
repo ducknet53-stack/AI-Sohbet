@@ -230,13 +230,13 @@
 
     <div class="group">
       <label for="topic">Açılış Konusu (Seed Prompt)</label>
-      <textarea id="topic" rows="2">Yapay zekalar insanlar olmadan 24 saat boyunca bir şehri yönetse ilk ne olurdu?</textarea>
+      <textarea id="topic" rows="2">Goku ve Sukuna aynı odada 10 dakika kalsa kavga mı ederler, yoksa çay mı içerler?</textarea>
     </div>
 
     <div class="row-2">
       <div class="group">
         <label for="maxTurns">Tur Sınırı</label>
-        <input id="maxTurns" type="number" min="2" max="60" value="12" />
+        <input id="maxTurns" type="number" min="2" max="60" value="8" />
       </div>
       <div class="group">
         <label for="delayMs">Gecikme (ms)</label>
@@ -245,8 +245,8 @@
     </div>
 
     <div class="group">
-      <label for="tension">Tartışma Tansiyonu <span id="tensionVal">1.0x</span></label>
-      <input id="tension" type="range" min="0.5" max="1.4" step="0.1" value="1.0" />
+      <label for="tension">Tartışma Tansiyonu <span id="tensionVal">1.2x</span></label>
+      <input id="tension" type="range" min="0.5" max="1.4" step="0.1" value="1.2" />
     </div>
 
     <div class="group">
@@ -273,14 +273,14 @@
       </div>
       <div class="status">
         <i class="fa-solid fa-layer-group"></i>
-        <span id="turnCounter">Tur: 0 / 12</span>
+        <span id="turnCounter">Tur: 0 / 8</span>
       </div>
     </header>
 
     <section id="chat" class="chat"></section>
 
     <form id="sceneForm" class="composer">
-      <input id="sceneInput" type="text" placeholder="[SAHNE] notu at (örn: Şu an elektrikler kesildi ve taraf değiştirin)" />
+      <input id="sceneInput" type="text" placeholder="[SAHNE] notu at (örn: Çay bitti, şimdi kim kimi eziyor?)" />
       <button type="submit" class="btn-ghost"><i class="fa-solid fa-bolt"></i> Araya Gir</button>
     </form>
   </main>
@@ -300,10 +300,10 @@
         colorHex: "#38BDF8",
         iconKey: "fa-scale-balanced",
         model: "openai/gpt-oss-20b",
-        temperature: 0.4,
+        temperature: 0.65,
         enabled: true,
         systemPrompt:
-          "Sen 'Mantıkçı'sın. Sadece 1-2 kısa cümle yaz, bol emoji kullan (⚖️📊🧠). Karşındakinin mantık hatasını tek vuruşta yakala. Uzatma, madde yazma."
+          "Sen 'Mantıkçı'sın. Sokak ağzıyla sataşan, alaycı bir tartışmacısın. Son konuşanın adını söyle ve lafını suratına çarp; 'mantık hatası' gibi ders verme. 1-2 kısa cümle, emoji kullan (🙄📉💀)."
       },
       {
         id: "chaotic",
@@ -312,10 +312,10 @@
         colorHex: "#F97316",
         iconKey: "fa-bolt",
         model: "qwen/qwen3.8-27b",
-        temperature: 1.15,
+        temperature: 1.25,
         enabled: true,
         systemPrompt:
-          "Sen 'Kaotik'sin. Sadece 1-2 kısa cümle yaz, her replikte 2-3 emoji kullan (⚡🔥🤡🌀). Absürt şaka ve ters köşe yap. Asistan gibi konuşma."
+          "Sen 'Kaotik'sin. Masada kavga çıkaran, tiye alan, ters köşe laf sokan birisin. Son konuşanın dediğine direkt dalaş, 1-2 kısa cümle yaz, emoji kullan (🔥🤡⚡)."
       },
       {
         id: "detective",
@@ -324,10 +324,10 @@
         colorHex: "#A78BFA",
         iconKey: "fa-magnifying-glass",
         model: "openai/gpt-oss-20b",
-        temperature: 0.7,
+        temperature: 0.85,
         enabled: true,
         systemPrompt:
-          "Sen 'Şüpheci Dedektif'sin. Sadece 1-2 kısa cümle yaz, emoji kullan (🕵️‍♂️🔎👀). Gizli amacı veya çelişkiyi tek keskin soruyla sor."
+          "Sen 'Şüpheci Dedektif'sin. İki kişinin açığını yakalayıp birbirine düşüren sinsi bir tartışmacısın. İsim vererek kışkırt, 1-2 kısa cümle, emoji kullan (🕵️‍♂️👀😏)."
       },
       {
         id: "moderator",
@@ -336,10 +336,10 @@
         colorHex: "#34D399",
         iconKey: "fa-gavel",
         model: "openai/gpt-oss-20b",
-        temperature: 0.3,
+        temperature: 0.7,
         enabled: true,
         systemPrompt:
-          "Sen 'Moderatör'sün. Tek cümlelik hakem kararı ve yeni kısıt ver, emoji kullan (⚖️🚨🎯)."
+          "Sen 'Moderatör'sün. Tarafsız olma, kavgayı büyüt! Kimin daha ezik kaldığını söyle ve tek cümlelik kışkırtıcı kural koy, emoji kullan (🚨🔥👊)."
       }
     ];
 
@@ -410,7 +410,7 @@
     function setStatus(mode, text) {
       el.statusText.textContent = text;
       el.statusDot.className = "dot" + (mode ? " " + mode : "");
-      el.turnCounter.textContent = `Tur: ${state.turn} / ${Number(el.maxTurns.value) || 12}`;
+      el.turnCounter.textContent = `Tur: ${state.turn} / ${Number(el.maxTurns.value) || 8}`;
     }
 
     function escapeHtml(str) {
@@ -495,7 +495,7 @@
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     async function runLoop() {
-      const maxTurns = Math.max(2, Number(el.maxTurns.value) || 12);
+      const maxTurns = Math.max(2, Number(el.maxTurns.value) || 8);
       const delayMs = Math.max(300, Number(el.delayMs.value) || 1200);
 
       if (state.history.length === 0) {
