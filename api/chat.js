@@ -19,6 +19,18 @@ function normalizeMessages(messages) {
   return clean.length > 0 ? clean : null;
 }
 
+function sanitizeModelOutput(text) {
+  if (typeof text !== "string") return "";
+  return text
+    .replace(/<tool_call>[\s\S]*?<\/tool_call>/gi, "")
+    .replace(/<\/?tool_call[^>]*>/gi, "")
+    .replace(/<\/?think[^>]*>/gi, "")
+    .replace(/```(?:xml|json|tool_call)?[\s\S]*?```/gi, (block) =>
+      block.toLowerCase().includes("tool_call") ? "" : block
+    )
+    .trim();
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Sadece POST destekleniyor." });
@@ -30,10 +42,13 @@ module.exports = async (req, res) => {
       return res.status(500).json({ error: "GROQ_API_KEY eksik." });
     }
 
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
+    const body =
+      typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const messages = normalizeMessages(body.messages);
     if (!messages) {
-      return res.status(400).json({ error: "Geçerli messages dizisi gerekli." });
+      return res
+        .status(400)
+        .json({ error: "Geçerli messages dizisi gerekli." });
     }
 
     const safeModel = ALLOWED_MODELS.has(body.model)
@@ -50,32 +65,55 @@ module.exports = async (req, res) => {
       ? Math.min(400, Math.max(64, Math.floor(rawMaxTokens)))
       : 220;
 
-    const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`
+    const guardedMessages = [
+      {
+        role: "system",
+        content:
+          "Araç çağırma, XML/HTML etiket veya kod bloğu üretme. Yalnızca düz Türkçe sohbet yanıtı yaz."
       },
-      body: JSON.stringify({
-        model: safeModel,
-        temperature: safeTemp,
-        max_tokens: safeMaxTokens,
-        messages
-      })
-    });
+      ...messages
+    ];
+
+    const groqRes = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: safeModel,
+          temperature: safeTemp,
+          max_tokens: safeMaxTokens,
+          tool_choice: "none",
+          messages: guardedMessages
+        })
+      }
+    );
 
     const rawText = await groqRes.text();
     let parsed = null;
-    try { parsed = JSON.parse(rawText); } catch (_) {}
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (_) {}
 
     if (!groqRes.ok) {
       return res.status(groqRes.status).json({
-        error: parsed?.error?.message || rawText.slice(0, 240) || `Groq HTTP ${groqRes.status}`
+        error:
+          parsed?.error?.message ||
+          rawText.slice(0, 240) ||
+          `Groq HTTP ${groqRes.status}`
       });
     }
 
-    const content = parsed?.choices?.[0]?.message?.content?.trim() || "(Boş yanıt)";
-    return res.status(200).json({ content, model: parsed?.model || safeModel });
+    const rawContent = parsed?.choices?.[0]?.message?.content?.trim() || "";
+    const content =
+      sanitizeModelOutput(rawContent) || "(Yanıt filtrelendi, tur atlandı)";
+
+    return res
+      .status(200)
+      .json({ content, model: parsed?.model || safeModel });
   } catch (err) {
     return res.status(500).json({ error: err?.message || "Sunucu hatası." });
   }
