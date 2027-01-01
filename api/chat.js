@@ -7,14 +7,14 @@ const ALLOWED_MODELS = new Set([
 function normalizeMessages(messages) {
   if (!Array.isArray(messages) || messages.length === 0) return null;
   const clean = [];
-  for (const m of messages.slice(-16)) {
+  for (const m of messages.slice(-12)) {
     if (!m || typeof m !== "object") continue;
     const role =
       m.role === "system" || m.role === "assistant" || m.role === "user"
         ? m.role
         : "user";
     const content = typeof m.content === "string" ? m.content.trim() : "";
-    if (content) clean.push({ role, content: content.slice(0, 4000) });
+    if (content) clean.push({ role, content: content.slice(0, 2000) });
   }
   return clean.length > 0 ? clean : null;
 }
@@ -24,10 +24,7 @@ function sanitizeModelOutput(text) {
   return text
     .replace(/<tool_call>[\s\S]*?<\/tool_call>/gi, "")
     .replace(/<\/?tool_call[^>]*>/gi, "")
-    .replace(/<\/?think[^>]*>/gi, "")
-    .replace(/```(?:xml|json|tool_call)?[\s\S]*?```/gi, (block) =>
-      block.toLowerCase().includes("tool_call") ? "" : block
-    )
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
     .trim();
 }
 
@@ -62,17 +59,8 @@ module.exports = async (req, res) => {
 
     const rawMaxTokens = Number(body.max_tokens);
     const safeMaxTokens = Number.isFinite(rawMaxTokens)
-      ? Math.min(400, Math.max(64, Math.floor(rawMaxTokens)))
-      : 220;
-
-    const guardedMessages = [
-      {
-        role: "system",
-        content:
-          "Araç çağırma, XML/HTML etiket veya kod bloğu üretme. Yalnızca düz Türkçe sohbet yanıtı yaz."
-      },
-      ...messages
-    ];
+      ? Math.min(220, Math.max(60, Math.floor(rawMaxTokens)))
+      : 120;
 
     const groqRes = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
@@ -87,7 +75,7 @@ module.exports = async (req, res) => {
           temperature: safeTemp,
           max_tokens: safeMaxTokens,
           tool_choice: "none",
-          messages: guardedMessages
+          messages
         })
       }
     );
@@ -108,8 +96,8 @@ module.exports = async (req, res) => {
     }
 
     const rawContent = parsed?.choices?.[0]?.message?.content?.trim() || "";
-    const content =
-      sanitizeModelOutput(rawContent) || "(Yanıt filtrelendi, tur atlandı)";
+    const cleaned = sanitizeModelOutput(rawContent);
+    const content = cleaned || rawContent || "😶";
 
     return res
       .status(200)
