@@ -291,15 +291,25 @@
     const voteList = document.getElementById("voteList");
 
     let W = 800, H = 560;
+    const PAD_X = 32;
+    const PAD_TOP = 32;
+    const PAD_BOTTOM = 72;
+
+    function clampPos(obj, padBottom = PAD_BOTTOM) {
+      obj.x = Math.min(Math.max(PAD_X, W - PAD_X), Math.max(PAD_X, obj.x));
+      obj.y = Math.min(Math.max(PAD_TOP, H - padBottom), Math.max(PAD_TOP, obj.y));
+    }
+
     function resize() {
       const rect = canvas.getBoundingClientRect();
       canvas.width = Math.max(320, Math.floor(rect.width));
       canvas.height = Math.max(240, Math.floor(rect.height));
       W = canvas.width;
       H = canvas.height;
+      clampPos(player, 26);
+      for (const b of bots) clampPos(b);
     }
     window.addEventListener("resize", resize);
-    resize();
 
     const ZONES = [
       { name: "Çay Ocağı", rx: 0.08, ry: 0.1, rw: 0.24, rh: 0.24, color: "#1e293b", border: "#f59e0b" },
@@ -328,6 +338,8 @@
     let lastChatAt = 0;
     const keys = { up: false, down: false, left: false, right: false };
 
+    resize();
+
     function addLog(text, type = "msg", who = "", color = "#38bdf8") {
       const div = document.createElement("div");
       div.className = "entry" + (type === "sys" ? " sys" : type === "kill" ? " kill" : "");
@@ -352,7 +364,8 @@
       meetingOpen = false;
       meetingModal.classList.remove("open");
       player.x = Math.max(60, W * 0.18);
-      player.y = Math.max(60, H * 0.72);
+      player.y = Math.max(60, H * 0.68);
+      clampPos(player, 26);
       player.hp = 100;
       player.kills = 0;
       player.slashTimer = 0;
@@ -362,7 +375,7 @@
       bots = BOT_DEFS.map((d, i) => ({
         ...d,
         x: W * (0.25 + (i % 2) * 0.45),
-        y: H * (0.22 + Math.floor(i / 2) * 0.48),
+        y: H * (0.22 + Math.floor(i / 2) * 0.42),
         vx: (Math.random() - 0.5) * 1.6,
         vy: (Math.random() - 0.5) * 1.6,
         r: 15,
@@ -466,7 +479,7 @@
     function doSlash() {
       if (player.gameOver || meetingOpen || player.slashCooldown > 0) return;
       player.slashTimer = 16;
-      player.slashCooldown = 84; // ~1.4s
+      player.slashCooldown = 84;
 
       let hit = false;
       for (const b of bots) {
@@ -549,8 +562,9 @@
         const len = Math.hypot(dx, dy);
         player.dirX = dx / len;
         player.dirY = dy / len;
-        player.x = Math.min(W - 22, Math.max(22, player.x + player.dirX * player.speed));
-        player.y = Math.min(H - 22, Math.max(22, player.y + player.dirY * player.speed));
+        player.x += player.dirX * player.speed;
+        player.y += player.dirY * player.speed;
+        clampPos(player, 26);
       }
       if (player.slashTimer > 0) player.slashTimer--;
 
@@ -562,11 +576,20 @@
         const distToPlayer = Math.hypot(player.x - b.x, player.y - b.y);
 
         if (distToPlayer < 175) {
-          const ang = Math.atan2(b.y - player.y, b.x - player.x);
-          // Runner kaçar, fighter mesafeyi koruyup darbe vurur
-          const dir = (b.role === "fighter" && distToPlayer < 95) ? 0.5 : 1;
-          b.vx = Math.cos(ang) * b.speed * dir;
-          b.vy = Math.sin(ang) * b.speed * dir;
+          let dirX = (b.x - player.x) / (distToPlayer || 1);
+          let dirY = (b.y - player.y) / (distToPlayer || 1);
+
+          // Sınıra yakınsa köşeye sıkışmamak için merkeze doğru hafif yönlendir
+          const margin = 65;
+          if (b.x < margin) dirX += 1.2;
+          if (b.x > W - margin) dirX -= 1.2;
+          if (b.y < margin) dirY += 1.2;
+          if (b.y > H - (PAD_BOTTOM + 30)) dirY -= 1.2;
+
+          const norm = Math.hypot(dirX, dirY) || 1;
+          const mult = (b.role === "fighter" && distToPlayer < 95) ? 0.5 : 1;
+          b.vx = (dirX / norm) * b.speed * mult;
+          b.vy = (dirY / norm) * b.speed * mult;
 
           if (b.role === "fighter" && distToPlayer < 52 && b.attackCd === 0) {
             b.attackCd = 75;
@@ -592,8 +615,11 @@
 
         b.x += b.vx;
         b.y += b.vy;
-        if (b.x < 24 || b.x > W - 24) b.vx *= -1;
-        if (b.y < 24 || b.y > H - 24) b.vy *= -1;
+
+        // Sert sınır + sekme
+        if (b.x < PAD_X || b.x > W - PAD_X) b.vx *= -1;
+        if (b.y < PAD_TOP || b.y > H - PAD_BOTTOM) b.vy *= -1;
+        clampPos(b);
 
         if (!aiBusy && Date.now() - lastChatAt > 5000) {
           const dead = bots.find(d => !d.alive && !d.reported && Math.hypot(d.x - b.x, d.y - b.y) < 110);
