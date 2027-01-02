@@ -45,10 +45,11 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.85rem;
       gap: 10px;
+      flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--text); }
     .brand i { color: var(--danger); }
-    .stats { display: flex; align-items: center; gap: 12px; color: var(--muted); font-weight: 600; }
+    .stats { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
     .badge {
       padding: 3px 8px;
       border-radius: 999px;
@@ -59,6 +60,18 @@
     }
     .badge.red { border-color: #7f1d1d; background: #2a1215; color: #fca5a5; }
     .badge.green { border-color: #065f46; background: #0d2b24; color: #6ee7b7; }
+    .badge.warn { border-color: #92400e; background: #2b1d0d; color: #fde68a; }
+    .btn-top {
+      border: 1px solid #f59e0b;
+      background: #2b1d0d;
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-top:disabled { opacity: 0.45; cursor: not-allowed; }
 
     canvas {
       flex: 1;
@@ -68,7 +81,6 @@
       touch-action: none;
     }
 
-    /* Mobil / iPad Kontroller */
     .controls {
       position: absolute;
       bottom: 14px;
@@ -108,18 +120,56 @@
     .btn-slash {
       width: 68px; height: 68px;
       border-radius: 50% !important;
-      background: rgba(239, 68, 68, 0.85) !important;
+      background: rgba(239, 68, 68, 0.88) !important;
       border-color: #fca5a5 !important;
       font-size: 1.35rem !important;
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+      position: relative;
     }
-    .btn-reset {
-      padding: 8px 12px;
-      font-size: 0.78rem !important;
-      font-weight: 700;
-    }
+    .btn-slash.cd { opacity: 0.55; background: rgba(71, 85, 105, 0.85) !important; box-shadow: none; }
+    .btn-reset { padding: 8px 12px; font-size: 0.78rem !important; font-weight: 700; }
 
-    /* Sağ Panel: Köy Günlüğü */
+    /* Oylama Modalı */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal h3 { font-size: 1.05rem; display: flex; align-items: center; gap: 8px; color: #fde68a; }
+    .vote-list { display: flex; flex-direction: column; gap: 8px; }
+    .vote-btn {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vote-btn:hover { border-color: var(--danger); background: #261419; }
+
     aside {
       background: var(--panel);
       border-left: 1px solid var(--border);
@@ -156,7 +206,6 @@
     .entry.sys { border-left-color: var(--warn); color: #fde68a; font-size: 0.78rem; }
     .entry.kill { border-left-color: var(--danger); background: #221216; color: #fca5a5; }
     .entry .who { font-weight: 700; font-size: 0.76rem; margin-bottom: 2px; display: flex; justify-content: space-between; }
-
     .tip {
       padding: 10px 12px;
       border-top: 1px solid var(--border);
@@ -183,8 +232,10 @@
         <span>AI Köyü: Imposter</span>
       </div>
       <div class="stats">
+        <span id="hpBadge" class="badge warn">HP: 100</span>
         <span id="aliveBadge" class="badge green">Canlı: 4</span>
         <span id="killBadge" class="badge red">Av: 0 / 4</span>
+        <button id="btnMeeting" class="btn-top"><i class="fa-solid fa-bullhorn"></i> Toplantı</button>
       </div>
     </div>
 
@@ -213,17 +264,31 @@
     </div>
     <div id="log" class="log"></div>
     <div class="tip">
-      <b>WASD / Oklar</b> ile gez, <b>Boşluk</b> veya kırmızı <b>Kılıç</b> tuşuyla yakınındaki botu indir. Botlar ceset görünce AI ile panikleyip birbirini suçlar!
+      <b>WASD / Oklar</b> ile gez, <b>Boşluk</b> ile kes (1.4s bekleme). Botlar kaçıyor, Muhtar/Dedektif karşılık verebiliyor!
     </div>
   </aside>
+
+  <div id="meetingModal" class="modal-backdrop">
+    <div class="modal">
+      <h3><i class="fa-solid fa-gavel"></i> Acil Toplantı — Kimi Atalım?</h3>
+      <p id="meetingNote" style="font-size:0.84rem;color:var(--muted)"></p>
+      <div id="voteList" class="vote-list"></div>
+    </div>
+  </div>
 
   <script>
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const logEl = document.getElementById("log");
+    const hpBadge = document.getElementById("hpBadge");
     const aliveBadge = document.getElementById("aliveBadge");
     const killBadge = document.getElementById("killBadge");
     const aiState = document.getElementById("aiState");
+    const btnSlash = document.getElementById("btnSlash");
+    const btnMeeting = document.getElementById("btnMeeting");
+    const meetingModal = document.getElementById("meetingModal");
+    const meetingNote = document.getElementById("meetingNote");
+    const voteList = document.getElementById("voteList");
 
     let W = 800, H = 560;
     function resize() {
@@ -244,22 +309,23 @@
     ];
 
     const BOT_DEFS = [
-      { name: "Mantıkçı", color: "#38bdf8", model: "openai/gpt-oss-20b", persona: "Sen köydeki Mantıkçı'sın. Kısa ve emojili (1 cümle) konuş." },
-      { name: "Kaotik", color: "#f97316", model: "qwen/qwen3.8-27b", persona: "Sen köydeki Kaotik'sin. Panikle, şaka yap, 1 kısa emojili cümle yaz." },
-      { name: "Dedektif", color: "#a78bfa", model: "openai/gpt-oss-20b", persona: "Sen köydeki Dedektif'sin. Kılıçlı şüpheliyi arayıp 1 kısa emojili cümleyle suçla." },
-      { name: "Muhtar", color: "#34d399", model: "openai/gpt-oss-20b", persona: "Sen köyün Muhtar'ısın. Emret ve korkuyla 1 kısa emojili cümle yaz." }
+      { name: "Mantıkçı", color: "#38bdf8", model: "openai/gpt-oss-20b", role: "runner", speed: 2.35, persona: "Köydeki Mantıkçı'sın. Kısa, alaycı, 1 emojili cümle yaz." },
+      { name: "Kaotik", color: "#f97316", model: "qwen/qwen3.8-27b", role: "runner", speed: 2.65, persona: "Köydeki Kaotik'sin. Kaçarken 1 kısa emojili şaka/suçlama at." },
+      { name: "Dedektif", color: "#a78bfa", model: "openai/gpt-oss-20b", role: "fighter", speed: 2.15, persona: "Köydeki Dedektif'sin. Kılıçlıyı ifşa eden 1 kısa cümle yaz." },
+      { name: "Muhtar", color: "#34d399", model: "openai/gpt-oss-20b", role: "fighter", speed: 2.05, persona: "Köyün Muhtar'ısın. Savunmaya geçen 1 kısa cümle yaz." }
     ];
 
     const player = {
       x: 120, y: 120, r: 16, speed: 3.6,
       dirX: 1, dirY: 0,
-      slashTimer: 0, kills: 0
+      slashTimer: 0, slashCooldown: 0,
+      hp: 100, kills: 0, gameOver: false
     };
 
     let bots = [];
+    let meetingOpen = false;
     let aiBusy = false;
     let lastChatAt = 0;
-
     const keys = { up: false, down: false, left: false, right: false };
 
     function addLog(text, type = "msg", who = "", color = "#38bdf8") {
@@ -276,15 +342,22 @@
 
     function updateBadges() {
       const alive = bots.filter(b => b.alive).length;
+      hpBadge.textContent = `HP: ${Math.max(0, Math.round(player.hp))}`;
       aliveBadge.textContent = `Canlı: ${alive}`;
       killBadge.textContent = `Av: ${player.kills} / ${bots.length}`;
+      btnMeeting.disabled = meetingOpen || player.gameOver || alive === 0;
     }
 
     function initGame() {
+      meetingOpen = false;
+      meetingModal.classList.remove("open");
       player.x = Math.max(60, W * 0.18);
       player.y = Math.max(60, H * 0.72);
+      player.hp = 100;
       player.kills = 0;
       player.slashTimer = 0;
+      player.slashCooldown = 0;
+      player.gameOver = false;
       logEl.innerHTML = "";
       bots = BOT_DEFS.map((d, i) => ({
         ...d,
@@ -295,12 +368,13 @@
         r: 15,
         alive: true,
         reported: false,
+        attackCd: 0,
         bubble: "",
         bubbleTimer: 0,
-        moveTimer: 40 + Math.random() * 80
+        moveTimer: 35 + Math.random() * 60
       }));
       updateBadges();
-      addLog("Köy sakin... Kılıç sende. Kimse görmeden hepsini indir! ⚔️", "sys");
+      addLog("Yeni tur! Botlar kaçıyor, Muhtar ve Dedektif karşılık verebilir. ⚔️", "sys");
     }
 
     async function askBotAI(bot, eventText) {
@@ -314,7 +388,7 @@
           body: JSON.stringify({
             model: bot.model,
             temperature: 0.9,
-            max_tokens: 140,
+            max_tokens: 120,
             messages: [
               { role: "system", content: bot.persona },
               { role: "user", content: `${eventText} Kısa tek cümle ve 1-2 emojiyle tepki ver.` }
@@ -324,12 +398,12 @@
         const data = await res.json();
         const text = (data.content || "Kılıçlı biri var! 😱").slice(0, 140);
         bot.bubble = text;
-        bot.bubbleTimer = 260;
+        bot.bubbleTimer = 240;
         addLog(text, "msg", bot.name, bot.color);
       } catch (_) {
-        const fallback = "Burada neler oluyor?! 😱";
+        const fallback = "Kılıçlıyı yakalayın! 😱";
         bot.bubble = fallback;
-        bot.bubbleTimer = 200;
+        bot.bubbleTimer = 180;
         addLog(fallback, "msg", bot.name, bot.color);
       } finally {
         aiBusy = false;
@@ -338,15 +412,67 @@
       }
     }
 
+    function openMeeting(reason) {
+      if (meetingOpen || player.gameOver) return;
+      const aliveBots = bots.filter(b => b.alive);
+      if (aliveBots.length === 0) return;
+
+      meetingOpen = true;
+      btnMeeting.disabled = true;
+      meetingNote.textContent = reason;
+      voteList.innerHTML = "";
+
+      const candidates = [
+        ...aliveBots.map(b => ({ label: b.name, sub: b.role === "fighter" ? "Savunmacı" : "Köylü", isPlayer: false, bot: b })),
+        { label: "Kılıçlı Adam (Sen)", sub: "Şüpheli", isPlayer: true }
+      ];
+
+      for (const c of candidates) {
+        const btn = document.createElement("button");
+        btn.className = "vote-btn";
+        btn.innerHTML = `<span>${c.label}</span><span style="font-size:0.75rem;color:var(--muted)">${c.sub}</span>`;
+        btn.onclick = () => resolveMeeting(c);
+        voteList.appendChild(btn);
+      }
+
+      meetingModal.classList.add("open");
+      askBotAI(aliveBots[0], `Acil toplantı çağrıldı: ${reason} Kılıçlı kim sence?`);
+    }
+
+    function resolveMeeting(choice) {
+      meetingModal.classList.remove("open");
+      meetingOpen = false;
+      updateBadges();
+
+      if (choice.isPlayer) {
+        player.gameOver = true;
+        addLog("🚨 Köy oylaması seni yakaladı! Imposter elendi.", "kill");
+        return;
+      }
+
+      choice.bot.alive = false;
+      choice.bot.bubble = "🗳️";
+      choice.bot.bubbleTimer = 999;
+      player.kills++;
+      addLog(`🗳️ Oylama sonucu ${choice.bot.name} köyden atıldı!`, "sys");
+      updateBadges();
+
+      if (bots.every(b => !b.alive)) {
+        player.gameOver = true;
+        addLog("🏆 Köy tamamen düştü! Kılıçlı Imposter kazandı!", "sys");
+      }
+    }
+
     function doSlash() {
-      if (player.slashTimer > 0) return;
+      if (player.gameOver || meetingOpen || player.slashCooldown > 0) return;
       player.slashTimer = 16;
+      player.slashCooldown = 84; // ~1.4s
 
       let hit = false;
       for (const b of bots) {
         if (!b.alive) continue;
         const dist = Math.hypot(b.x - player.x, b.y - player.y);
-        if (dist < 64) {
+        if (dist < 66) {
           b.alive = false;
           b.bubble = "💀";
           b.bubbleTimer = 999;
@@ -355,22 +481,26 @@
           addLog(`⚔️ ${b.name} yere serildi!`, "kill");
           updateBadges();
 
-          const witness = bots.find(o => o.alive && Math.hypot(o.x - b.x, o.y - b.y) < 260);
+          const witness = bots.find(o => o.alive && Math.hypot(o.x - b.x, o.y - b.y) < 280);
           if (witness) {
-            askBotAI(witness, `Az önce ${b.name} kılıçla kesildi ve sen bunu gördün! Kılıçlı adamdan şüphelen.`);
+            askBotAI(witness, `${b.name} kesildi! Kılıçlı adamdan kaç ve suçla.`);
+            if (Math.random() < 0.45) {
+              setTimeout(() => openMeeting(`${witness.name} ceset gördü!`), 900);
+            }
           }
           break;
         }
       }
 
+      if (!hit && bots.some(b => b.alive)) {
+        addLog("Kılıç boşa sallandı! Cooldown başladı.", "sys");
+      }
       if (bots.every(b => !b.alive)) {
+        player.gameOver = true;
         addLog("🏆 Tüm köy temizlendi! Kılıçlı Imposter kazandı!", "sys");
-      } else if (!hit) {
-        // boşa sallama
       }
     }
 
-    // Klavye kontrolleri
     window.addEventListener("keydown", (e) => {
       if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = true;
       if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = true;
@@ -385,7 +515,6 @@
       if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
     });
 
-    // Dokunmatik D-Pad
     document.querySelectorAll("[data-dir]").forEach(btn => {
       const dir = btn.dataset.dir;
       const on = (e) => { e.preventDefault(); keys[dir] = true; };
@@ -397,10 +526,20 @@
       btn.addEventListener("mouseleave", off);
     });
 
-    document.getElementById("btnSlash").addEventListener("click", doSlash);
+    btnSlash.addEventListener("click", doSlash);
+    btnMeeting.addEventListener("click", () => openMeeting("Oyuncu acil toplantı çağırdı."));
     document.getElementById("btnReset").addEventListener("click", initGame);
 
     function update() {
+      if (player.slashCooldown > 0) {
+        player.slashCooldown--;
+        btnSlash.classList.add("cd");
+      } else {
+        btnSlash.classList.remove("cd");
+      }
+
+      if (meetingOpen || player.gameOver) return;
+
       let dx = 0, dy = 0;
       if (keys.up) dy -= 1;
       if (keys.down) dy += 1;
@@ -417,35 +556,60 @@
 
       for (const b of bots) {
         if (b.bubbleTimer > 0 && b.alive) b.bubbleTimer--;
+        if (b.attackCd > 0) b.attackCd--;
         if (!b.alive) continue;
 
-        b.moveTimer--;
-        if (b.moveTimer <= 0) {
-          b.vx = (Math.random() - 0.5) * 1.9;
-          b.vy = (Math.random() - 0.5) * 1.9;
-          b.moveTimer = 50 + Math.random() * 110;
+        const distToPlayer = Math.hypot(player.x - b.x, player.y - b.y);
+
+        if (distToPlayer < 175) {
+          const ang = Math.atan2(b.y - player.y, b.x - player.x);
+          // Runner kaçar, fighter mesafeyi koruyup darbe vurur
+          const dir = (b.role === "fighter" && distToPlayer < 95) ? 0.5 : 1;
+          b.vx = Math.cos(ang) * b.speed * dir;
+          b.vy = Math.sin(ang) * b.speed * dir;
+
+          if (b.role === "fighter" && distToPlayer < 52 && b.attackCd === 0) {
+            b.attackCd = 75;
+            player.hp = Math.max(0, player.hp - 14);
+            b.bubble = "🛡️💥";
+            b.bubbleTimer = 110;
+            addLog(`🛡️ ${b.name} karşı saldırı yaptı! (-14 HP)`, "kill");
+            updateBadges();
+            if (player.hp <= 0) {
+              player.gameOver = true;
+              addLog("💀 Köy savunması seni yendi! Yenildin.", "kill");
+              return;
+            }
+          }
+        } else {
+          b.moveTimer--;
+          if (b.moveTimer <= 0) {
+            b.vx = (Math.random() - 0.5) * b.speed;
+            b.vy = (Math.random() - 0.5) * b.speed;
+            b.moveTimer = 45 + Math.random() * 90;
+          }
         }
+
         b.x += b.vx;
         b.y += b.vy;
         if (b.x < 24 || b.x > W - 24) b.vx *= -1;
         if (b.y < 24 || b.y > H - 24) b.vy *= -1;
 
-        // Ölü bot gördüyse raporla
-        if (!aiBusy && Date.now() - lastChatAt > 4500) {
+        if (!aiBusy && Date.now() - lastChatAt > 5000) {
           const dead = bots.find(d => !d.alive && !d.reported && Math.hypot(d.x - b.x, d.y - b.y) < 110);
           if (dead) {
             dead.reported = true;
-            askBotAI(b, `${dead.name}'nin cesedini buldun! Kılıçlı imposter köyde.`);
+            askBotAI(b, `${dead.name}'nin cesedini buldun!`);
+            setTimeout(() => openMeeting(`${b.name} ${dead.name}'nin cesedini raporladı!`), 700);
           }
         }
       }
 
-      // Periyodik köy sohbeti
       if (!aiBusy && Date.now() - lastChatAt > 9500) {
         const aliveBots = bots.filter(b => b.alive);
         if (aliveBots.length > 0) {
           const speaker = aliveBots[Math.floor(Math.random() * aliveBots.length)];
-          askBotAI(speaker, "Köyde gezerken elinde kılıçlı garip birinden şüphelendin.");
+          askBotAI(speaker, "Köyde kılıçlı biri dolaşıyor, dikkatli olun.");
         }
       }
     }
@@ -473,7 +637,6 @@
     function draw() {
       ctx.clearRect(0, 0, W, H);
 
-      // Zemin ızgara
       ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
       ctx.lineWidth = 1;
       for (let x = 0; x < W; x += 36) {
@@ -483,7 +646,6 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
       }
 
-      // Köy bölgeleri
       for (const z of ZONES) {
         const x = z.rx * W, y = z.ry * H, w = z.rw * W, h = z.rh * H;
         ctx.fillStyle = z.color;
@@ -498,7 +660,6 @@
         ctx.fillText(z.name, x + 10, y + 20);
       }
 
-      // Botlar
       for (const b of bots) {
         ctx.save();
         if (!b.alive) {
@@ -514,8 +675,8 @@
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = b.role === "fighter" ? "#fde047" : "#0f172a";
+          ctx.lineWidth = b.role === "fighter" ? 2.5 : 2;
           ctx.stroke();
         }
         ctx.fillStyle = "#e2e8f0";
@@ -530,7 +691,6 @@
         }
       }
 
-      // Oyuncu (Kılıçlı Imposter)
       ctx.save();
       ctx.fillStyle = "#ef4444";
       ctx.beginPath();
@@ -540,7 +700,6 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // Kılıç
       const angle = Math.atan2(player.dirY, player.dirX) + (player.slashTimer > 0 ? Math.sin(player.slashTimer * 0.6) * 1.1 : 0);
       ctx.translate(player.x, player.y);
       ctx.rotate(angle);
@@ -550,7 +709,6 @@
       ctx.fillRect(6, -7, 5, 14);
       ctx.restore();
 
-      // Slash halkası
       if (player.slashTimer > 0) {
         ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
         ctx.lineWidth = 4;
