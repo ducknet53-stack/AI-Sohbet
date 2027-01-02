@@ -2,15 +2,15 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Sohbet Odası — Groq</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Köyü — Kılıçlı Imposter</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #111827;
-      --panel-2: #161f33;
-      --border: #24304a;
+      --bg: #070b12;
+      --panel: #0f172a;
+      --panel-2: #162033;
+      --border: #24324d;
       --text: #e5e7eb;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -18,581 +18,556 @@
       --ok: #34d399;
       --warn: #f59e0b;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 1fr 330px;
       overflow: hidden;
     }
 
-    aside {
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand i { color: var(--accent); }
-
-    .group { display: flex; flex-direction: column; gap: 6px; }
-    label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    input, select, textarea {
-      width: 100%;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.84rem;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    .persona-list { display: flex; flex-direction: column; gap: 10px; }
-    .persona-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.82rem;
-    }
-    .persona-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .persona-info { display: flex; align-items: center; gap: 8px; }
-    .persona-badge {
-      width: 28px; height: 28px;
-      border-radius: 8px;
-      display: grid; place-items: center;
-      font-size: 0.82rem;
-      color: #0b0f17;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .persona-sub { font-size: 0.72rem; color: var(--muted); }
-    .persona-model { padding: 5px 8px; font-size: 0.76rem; }
-    .toggle { width: auto; accent-color: var(--accent); cursor: pointer; }
-
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    button {
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: 0.15s ease;
-    }
-    .btn-primary { background: var(--accent); color: #0b0f17; }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-stop { background: #2b161b; border-color: #6b2430; color: #fca5a5; }
-    .btn-stop:hover { background: #3b1c22; }
-    .btn-ghost { background: var(--panel-2); border-color: var(--border); color: var(--text); }
-    .btn-ghost:hover { border-color: var(--muted); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    main {
+    .game-wrap {
+      position: relative;
       display: flex;
       flex-direction: column;
       height: 100vh;
-      background: var(--bg);
+      background: #05080f;
     }
-    header {
-      padding: 12px 18px;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.92);
       border-bottom: 1px solid var(--border);
-      background: var(--panel);
+      font-size: 0.85rem;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--text); }
+    .brand i { color: var(--danger); }
+    .stats { display: flex; align-items: center; gap: 12px; color: var(--muted); font-weight: 600; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text);
+    }
+    .badge.red { border-color: #7f1d1d; background: #2a1215; color: #fca5a5; }
+    .badge.green { border-color: #065f46; background: #0d2b24; color: #6ee7b7; }
+
+    canvas {
+      flex: 1;
+      width: 100%;
+      display: block;
+      background: #0b1220;
+      touch-action: none;
+    }
+
+    /* Mobil / iPad Kontroller */
+    .controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      align-items: flex-end;
+      pointer-events: none;
     }
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      pointer-events: auto;
     }
-    .dot {
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      background: var(--muted);
+    .dpad button, .actions button {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
     }
-    .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-    .dot.wait { background: var(--warn); }
-
-    .chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px;
+    .dpad button:active, .actions button:active { transform: scale(0.94); background: rgba(56, 189, 248, 0.3); }
+    .dpad .empty { visibility: hidden; }
+    .actions {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
+      pointer-events: auto;
     }
-    .msg {
-      max-width: 78%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px 14px;
-      line-height: 1.48;
-      font-size: 0.92rem;
+    .btn-slash {
+      width: 68px; height: 68px;
+      border-radius: 50% !important;
+      background: rgba(239, 68, 68, 0.85) !important;
+      border-color: #fca5a5 !important;
+      font-size: 1.35rem !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
     }
-    .msg-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 5px;
-      font-size: 0.78rem;
+    .btn-reset {
+      padding: 8px 12px;
+      font-size: 0.78rem !important;
       font-weight: 700;
     }
-    .msg-head .meta { color: var(--muted); font-weight: 500; font-size: 0.72rem; }
-    .msg.scene {
-      max-width: 100%;
-      background: #1a1f2c;
-      border-left-color: var(--warn);
-      border-color: #3f3620;
-      align-self: center;
-      text-align: center;
-      font-size: 0.85rem;
-      color: #fde68a;
+
+    /* Sağ Panel: Köy Günlüğü */
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
     }
-    .msg.system-err {
-      max-width: 100%;
-      background: #271519;
-      border-left-color: var(--danger);
-      border-color: #5c262d;
-      color: #fca5a5;
+    .side-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       font-size: 0.84rem;
     }
-
-    .composer {
-      border-top: 1px solid var(--border);
-      background: var(--panel);
-      padding: 12px 18px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    .entry {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.4;
     }
-    .composer input { flex: 1; }
+    .entry.sys { border-left-color: var(--warn); color: #fde68a; font-size: 0.78rem; }
+    .entry.kill { border-left-color: var(--danger); background: #221216; color: #fca5a5; }
+    .entry .who { font-weight: 700; font-size: 0.76rem; margin-bottom: 2px; display: flex; justify-content: space-between; }
+
+    .tip {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
 
     @media (max-width: 820px) {
-      body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-      aside { max-height: 46vh; border-right: none; border-bottom: 1px solid var(--border); }
-      .msg { max-width: 92%; }
+      body { grid-template-columns: 1fr; grid-template-rows: 62vh 38vh; }
+      .game-wrap { height: 62vh; }
+      aside { height: 38vh; border-left: none; border-top: 1px solid var(--border); }
+      .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); }
+      .btn-slash { width: 58px; height: 58px; }
     }
   </style>
 </head>
 <body>
 
+  <div class="game-wrap">
+    <div class="topbar">
+      <div class="brand">
+        <i class="fa-solid fa-khanda"></i>
+        <span>AI Köyü: Imposter</span>
+      </div>
+      <div class="stats">
+        <span id="aliveBadge" class="badge green">Canlı: 4</span>
+        <span id="killBadge" class="badge red">Av: 0 / 4</span>
+      </div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <div class="controls">
+      <div class="dpad">
+        <button class="empty"></button>
+        <button data-dir="up"><i class="fa-solid fa-chevron-up"></i></button>
+        <button class="empty"></button>
+        <button data-dir="left"><i class="fa-solid fa-chevron-left"></i></button>
+        <button data-dir="down"><i class="fa-solid fa-chevron-down"></i></button>
+        <button data-dir="right"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="actions">
+        <button id="btnSlash" class="btn-slash" title="Kılıç (Space)"><i class="fa-solid fa-khanda"></i></button>
+        <button id="btnReset" class="btn-reset"><i class="fa-solid fa-rotate-left"></i> Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
   <aside>
-    <div class="brand">
-      <i class="fa-solid fa-comments"></i>
-      <span>AI Sohbet Odası</span>
+    <div class="side-head">
+      <span><i class="fa-solid fa-comments"></i> Köy Telsizi</span>
+      <span id="aiState" class="badge">Hazır</span>
     </div>
-
-    <div class="group">
-      <label for="topic">Açılış Konusu (Seed Prompt)</label>
-      <textarea id="topic" rows="2">Goku ve Sukuna aynı odada 10 dakika kalsa kavga mı ederler, yoksa çay mı içerler?</textarea>
-    </div>
-
-    <div class="row-2">
-      <div class="group">
-        <label for="maxTurns">Tur Sınırı</label>
-        <input id="maxTurns" type="number" min="2" max="60" value="8" />
-      </div>
-      <div class="group">
-        <label for="delayMs">Gecikme (ms)</label>
-        <input id="delayMs" type="number" min="300" max="10000" step="100" value="1200" />
-      </div>
-    </div>
-
-    <div class="group">
-      <label for="tension">Tartışma Tansiyonu <span id="tensionVal">1.2x</span></label>
-      <input id="tension" type="range" min="0.5" max="1.4" step="0.1" value="1.2" />
-    </div>
-
-    <div class="group">
-      <label>Karakterler ve Modeller</label>
-      <div id="personaList" class="persona-list"></div>
-    </div>
-
-    <div class="btn-row">
-      <button id="btnStart" class="btn-primary"><i class="fa-solid fa-play"></i> Başlat</button>
-      <button id="btnStop" class="btn-stop" disabled><i class="fa-solid fa-stop"></i> Durdur</button>
-    </div>
-
-    <div class="btn-row">
-      <button id="btnReset" class="btn-ghost"><i class="fa-solid fa-rotate-left"></i> Temizle</button>
-      <button id="btnExport" class="btn-ghost"><i class="fa-solid fa-download"></i> JSON İndir</button>
+    <div id="log" class="log"></div>
+    <div class="tip">
+      <b>WASD / Oklar</b> ile gez, <b>Boşluk</b> veya kırmızı <b>Kılıç</b> tuşuyla yakınındaki botu indir. Botlar ceset görünce AI ile panikleyip birbirini suçlar!
     </div>
   </aside>
 
-  <main>
-    <header>
-      <div class="status">
-        <span id="statusDot" class="dot"></span>
-        <span id="statusText">Hazır</span>
-      </div>
-      <div class="status">
-        <i class="fa-solid fa-layer-group"></i>
-        <span id="turnCounter">Tur: 0 / 8</span>
-      </div>
-    </header>
-
-    <section id="chat" class="chat"></section>
-
-    <form id="sceneForm" class="composer">
-      <input id="sceneInput" type="text" placeholder="[SAHNE] notu at (örn: Çay bitti, şimdi kim kimi eziyor?)" />
-      <button type="submit" class="btn-ghost"><i class="fa-solid fa-bolt"></i> Araya Gir</button>
-    </form>
-  </main>
-
   <script>
-    const AVAILABLE_MODELS = [
-      { id: "openai/gpt-oss-120b", label: "openai/gpt-oss-120b (Dengeli)" },
-      { id: "openai/gpt-oss-20b", label: "openai/gpt-oss-20b (Hızlı)" },
-      { id: "qwen/qwen3.8-27b", label: "qwen/qwen3.8-27b (Preview)" }
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const logEl = document.getElementById("log");
+    const aliveBadge = document.getElementById("aliveBadge");
+    const killBadge = document.getElementById("killBadge");
+    const aiState = document.getElementById("aiState");
+
+    let W = 800, H = 560;
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width));
+      canvas.height = Math.max(240, Math.floor(rect.height));
+      W = canvas.width;
+      H = canvas.height;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const ZONES = [
+      { name: "Çay Ocağı", rx: 0.08, ry: 0.1, rw: 0.24, rh: 0.24, color: "#1e293b", border: "#f59e0b" },
+      { name: "Kütüphane", rx: 0.68, ry: 0.1, rw: 0.24, rh: 0.24, color: "#1e293b", border: "#38bdf8" },
+      { name: "Meydan", rx: 0.36, ry: 0.38, rw: 0.28, rh: 0.24, color: "#172033", border: "#34d399" },
+      { name: "Arena", rx: 0.68, ry: 0.66, rw: 0.24, rh: 0.24, color: "#231726", border: "#ef4444" }
     ];
 
-    const PERSONAS = [
-      {
-        id: "logicist",
-        name: "Mantıkçı",
-        role: "speaker",
-        colorHex: "#38BDF8",
-        iconKey: "fa-scale-balanced",
-        model: "openai/gpt-oss-20b",
-        temperature: 0.65,
-        enabled: true,
-        systemPrompt:
-          "Sen 'Mantıkçı'sın. Sokak ağzıyla sataşan, alaycı bir tartışmacısın. Son konuşanın adını söyle ve lafını suratına çarp; 'mantık hatası' gibi ders verme. 1-2 kısa cümle, emoji kullan (🙄📉💀)."
-      },
-      {
-        id: "chaotic",
-        name: "Kaotik",
-        role: "speaker",
-        colorHex: "#F97316",
-        iconKey: "fa-bolt",
-        model: "qwen/qwen3.8-27b",
-        temperature: 1.25,
-        enabled: true,
-        systemPrompt:
-          "Sen 'Kaotik'sin. Masada kavga çıkaran, tiye alan, ters köşe laf sokan birisin. Son konuşanın dediğine direkt dalaş, 1-2 kısa cümle yaz, emoji kullan (🔥🤡⚡)."
-      },
-      {
-        id: "detective",
-        name: "Şüpheci Dedektif",
-        role: "speaker",
-        colorHex: "#A78BFA",
-        iconKey: "fa-magnifying-glass",
-        model: "openai/gpt-oss-20b",
-        temperature: 0.85,
-        enabled: true,
-        systemPrompt:
-          "Sen 'Şüpheci Dedektif'sin. İki kişinin açığını yakalayıp birbirine düşüren sinsi bir tartışmacısın. İsim vererek kışkırt, 1-2 kısa cümle, emoji kullan (🕵️‍♂️👀😏)."
-      },
-      {
-        id: "moderator",
-        name: "Moderatör",
-        role: "moderator",
-        colorHex: "#34D399",
-        iconKey: "fa-gavel",
-        model: "openai/gpt-oss-20b",
-        temperature: 0.7,
-        enabled: true,
-        systemPrompt:
-          "Sen 'Moderatör'sün. Tarafsız olma, kavgayı büyüt! Kimin daha ezik kaldığını söyle ve tek cümlelik kışkırtıcı kural koy, emoji kullan (🚨🔥👊)."
-      }
+    const BOT_DEFS = [
+      { name: "Mantıkçı", color: "#38bdf8", model: "openai/gpt-oss-20b", persona: "Sen köydeki Mantıkçı'sın. Kısa ve emojili (1 cümle) konuş." },
+      { name: "Kaotik", color: "#f97316", model: "qwen/qwen3.8-27b", persona: "Sen köydeki Kaotik'sin. Panikle, şaka yap, 1 kısa emojili cümle yaz." },
+      { name: "Dedektif", color: "#a78bfa", model: "openai/gpt-oss-20b", persona: "Sen köydeki Dedektif'sin. Kılıçlı şüpheliyi arayıp 1 kısa emojili cümleyle suçla." },
+      { name: "Muhtar", color: "#34d399", model: "openai/gpt-oss-20b", persona: "Sen köyün Muhtar'ısın. Emret ve korkuyla 1 kısa emojili cümle yaz." }
     ];
 
-    const state = {
-      running: false,
-      stopRequested: false,
-      turn: 0,
-      speakerCursor: 0,
-      history: []
+    const player = {
+      x: 120, y: 120, r: 16, speed: 3.6,
+      dirX: 1, dirY: 0,
+      slashTimer: 0, kills: 0
     };
 
-    const el = {
-      topic: document.getElementById("topic"),
-      maxTurns: document.getElementById("maxTurns"),
-      delayMs: document.getElementById("delayMs"),
-      tension: document.getElementById("tension"),
-      tensionVal: document.getElementById("tensionVal"),
-      personaList: document.getElementById("personaList"),
-      btnStart: document.getElementById("btnStart"),
-      btnStop: document.getElementById("btnStop"),
-      btnReset: document.getElementById("btnReset"),
-      btnExport: document.getElementById("btnExport"),
-      statusDot: document.getElementById("statusDot"),
-      statusText: document.getElementById("statusText"),
-      turnCounter: document.getElementById("turnCounter"),
-      chat: document.getElementById("chat"),
-      sceneForm: document.getElementById("sceneForm"),
-      sceneInput: document.getElementById("sceneInput")
-    };
+    let bots = [];
+    let aiBusy = false;
+    let lastChatAt = 0;
 
-    function renderPersonas() {
-      el.personaList.innerHTML = "";
-      PERSONAS.forEach((p) => {
-        const card = document.createElement("div");
-        card.className = "persona-card";
+    const keys = { up: false, down: false, left: false, right: false };
 
-        const optionsHtml = AVAILABLE_MODELS.map(
-          (m) => `<option value="${m.id}" ${p.model === m.id ? "selected" : ""}>${m.label}</option>`
-        ).join("");
-
-        card.innerHTML = `
-          <div class="persona-top">
-            <div class="persona-info">
-              <div class="persona-badge" style="background:${p.colorHex}">
-                <i class="fa-solid ${p.iconKey}"></i>
-              </div>
-              <div>
-                <div style="font-weight:700">${p.name}</div>
-                <div class="persona-sub">${p.role === "moderator" ? "4 turda bir" : "Konuşmacı"} • T:${p.temperature}</div>
-              </div>
-            </div>
-            <input class="toggle" type="checkbox" ${p.enabled ? "checked" : ""} />
-          </div>
-          <select class="persona-model">${optionsHtml}</select>
-        `;
-
-        card.querySelector(".toggle").addEventListener("change", (e) => {
-          p.enabled = e.target.checked;
-        });
-        card.querySelector(".persona-model").addEventListener("change", (e) => {
-          p.model = e.target.value;
-        });
-
-        el.personaList.appendChild(card);
-      });
-    }
-
-    function setStatus(mode, text) {
-      el.statusText.textContent = text;
-      el.statusDot.className = "dot" + (mode ? " " + mode : "");
-      el.turnCounter.textContent = `Tur: ${state.turn} / ${Number(el.maxTurns.value) || 8}`;
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function appendMsg(entry) {
+    function addLog(text, type = "msg", who = "", color = "#38bdf8") {
       const div = document.createElement("div");
-      if (entry.type === "scene") {
-        div.className = "msg scene";
-        div.innerHTML = `<i class="fa-solid fa-bolt"></i> ${escapeHtml(entry.content)}`;
-      } else if (entry.type === "error") {
-        div.className = "msg system-err";
-        div.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(entry.content)}`;
+      div.className = "entry" + (type === "sys" ? " sys" : type === "kill" ? " kill" : "");
+      if (type === "msg") {
+        div.innerHTML = `<div class="who" style="color:${color}"><span>${who}</span></div><div>${text}</div>`;
       } else {
-        div.className = "msg";
-        div.style.borderLeftColor = entry.color;
-        div.innerHTML = `
-          <div class="msg-head">
-            <span style="color:${entry.color}"><i class="fa-solid ${entry.icon}"></i> ${entry.name}</span>
-            <span class="meta">${entry.model} • Tur #${entry.turn}</span>
-          </div>
-          <div>${escapeHtml(entry.content).replace(/\n/g, "<br>")}</div>
-        `;
+        div.textContent = text;
       }
-      el.chat.appendChild(div);
-      el.chat.scrollTop = el.chat.scrollHeight;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
     }
 
-    function pickNextPersona() {
-      const mod = PERSONAS.find((p) => p.role === "moderator" && p.enabled);
-      const speakers = PERSONAS.filter((p) => p.role === "speaker" && p.enabled);
-      if (speakers.length < 1) return null;
-
-      if (mod && state.turn > 0 && state.turn % 4 === 0) {
-        return mod;
-      }
-      const p = speakers[state.speakerCursor % speakers.length];
-      state.speakerCursor++;
-      return p;
+    function updateBadges() {
+      const alive = bots.filter(b => b.alive).length;
+      aliveBadge.textContent = `Canlı: ${alive}`;
+      killBadge.textContent = `Av: ${player.kills} / ${bots.length}`;
     }
 
-    function buildMessagesForPersona(persona) {
-      const msgs = [{ role: "system", content: persona.systemPrompt }];
-      const recent = state.history.slice(-8);
-      recent.forEach((h) => {
-        if (h.type === "scene") {
-          msgs.push({ role: "user", content: h.content });
-        } else if (h.name === persona.name) {
-          msgs.push({ role: "assistant", content: h.content });
-        } else {
-          msgs.push({ role: "user", content: `${h.name}: ${h.content}` });
-        }
-      });
-      return msgs;
+    function initGame() {
+      player.x = Math.max(60, W * 0.18);
+      player.y = Math.max(60, H * 0.72);
+      player.kills = 0;
+      player.slashTimer = 0;
+      logEl.innerHTML = "";
+      bots = BOT_DEFS.map((d, i) => ({
+        ...d,
+        x: W * (0.25 + (i % 2) * 0.45),
+        y: H * (0.22 + Math.floor(i / 2) * 0.48),
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: (Math.random() - 0.5) * 1.6,
+        r: 15,
+        alive: true,
+        reported: false,
+        bubble: "",
+        bubbleTimer: 0,
+        moveTimer: 40 + Math.random() * 80
+      }));
+      updateBadges();
+      addLog("Köy sakin... Kılıç sende. Kimse görmeden hepsini indir! ⚔️", "sys");
     }
 
-    async function callProxy(persona) {
-      const tension = parseFloat(el.tension.value);
-      const temp = Math.min(1.4, Math.max(0.2, +(persona.temperature * tension).toFixed(2)));
-
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: persona.model,
-          temperature: temp,
-          max_tokens: 120,
-          messages: buildMessagesForPersona(persona)
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-      return data;
-    }
-
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-    async function runLoop() {
-      const maxTurns = Math.max(2, Number(el.maxTurns.value) || 8);
-      const delayMs = Math.max(300, Number(el.delayMs.value) || 1200);
-
-      if (state.history.length === 0) {
-        const seed = `[SAHNE] Başlangıç konusu: ${el.topic.value.trim()}`;
-        state.history.push({ type: "scene", name: "SAHNE", content: seed });
-        appendMsg({ type: "scene", content: seed });
-      }
-
-      state.running = true;
-      state.stopRequested = false;
-      el.btnStart.disabled = true;
-      el.btnStop.disabled = false;
-
+    async function askBotAI(bot, eventText) {
+      if (aiBusy || !bot.alive) return;
+      aiBusy = true;
+      aiState.textContent = `${bot.name}...`;
       try {
-        while (state.turn < maxTurns && !state.stopRequested) {
-          const persona = pickNextPersona();
-          if (!persona) {
-            appendMsg({ type: "error", content: "En az 1 konuşmacı karakter açık olmalı." });
-            break;
-          }
-
-          setStatus("live", `${persona.name} düşünüyor (${persona.model})...`);
-          const data = await callProxy(persona);
-          if (state.stopRequested) break;
-
-          state.turn++;
-          const entry = {
-            type: "msg",
-            turn: state.turn,
-            name: persona.name,
-            model: data.model || persona.model,
-            color: persona.colorHex,
-            icon: persona.iconKey,
-            content: data.content
-          };
-          state.history.push(entry);
-          appendMsg(entry);
-          setStatus("wait", `Bekleniyor (${delayMs} ms)...`);
-
-          if (state.turn < maxTurns && !state.stopRequested) {
-            await sleep(delayMs);
-          }
-        }
-      } catch (err) {
-        appendMsg({ type: "error", content: err.message });
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: bot.model,
+            temperature: 0.9,
+            max_tokens: 140,
+            messages: [
+              { role: "system", content: bot.persona },
+              { role: "user", content: `${eventText} Kısa tek cümle ve 1-2 emojiyle tepki ver.` }
+            ]
+          })
+        });
+        const data = await res.json();
+        const text = (data.content || "Kılıçlı biri var! 😱").slice(0, 140);
+        bot.bubble = text;
+        bot.bubbleTimer = 260;
+        addLog(text, "msg", bot.name, bot.color);
+      } catch (_) {
+        const fallback = "Burada neler oluyor?! 😱";
+        bot.bubble = fallback;
+        bot.bubbleTimer = 200;
+        addLog(fallback, "msg", bot.name, bot.color);
       } finally {
-        state.running = false;
-        el.btnStart.disabled = false;
-        el.btnStop.disabled = true;
-        setStatus("", state.stopRequested ? "Durduruldu" : "Tur sınırı tamamlandı");
+        aiBusy = false;
+        aiState.textContent = "Hazır";
+        lastChatAt = Date.now();
       }
     }
 
-    el.tension.addEventListener("input", () => {
-      el.tensionVal.textContent = `${parseFloat(el.tension.value).toFixed(1)}x`;
+    function doSlash() {
+      if (player.slashTimer > 0) return;
+      player.slashTimer = 16;
+
+      let hit = false;
+      for (const b of bots) {
+        if (!b.alive) continue;
+        const dist = Math.hypot(b.x - player.x, b.y - player.y);
+        if (dist < 64) {
+          b.alive = false;
+          b.bubble = "💀";
+          b.bubbleTimer = 999;
+          player.kills++;
+          hit = true;
+          addLog(`⚔️ ${b.name} yere serildi!`, "kill");
+          updateBadges();
+
+          const witness = bots.find(o => o.alive && Math.hypot(o.x - b.x, o.y - b.y) < 260);
+          if (witness) {
+            askBotAI(witness, `Az önce ${b.name} kılıçla kesildi ve sen bunu gördün! Kılıçlı adamdan şüphelen.`);
+          }
+          break;
+        }
+      }
+
+      if (bots.every(b => !b.alive)) {
+        addLog("🏆 Tüm köy temizlendi! Kılıçlı Imposter kazandı!", "sys");
+      } else if (!hit) {
+        // boşa sallama
+      }
+    }
+
+    // Klavye kontrolleri
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = true;
+      if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = true;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+      if (e.code === "Space") { e.preventDefault(); doSlash(); }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = false;
+      if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = false;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
     });
 
-    el.btnStart.addEventListener("click", runLoop);
-    el.btnStop.addEventListener("click", () => {
-      state.stopRequested = true;
-      setStatus("", "Durduruluyor...");
+    // Dokunmatik D-Pad
+    document.querySelectorAll("[data-dir]").forEach(btn => {
+      const dir = btn.dataset.dir;
+      const on = (e) => { e.preventDefault(); keys[dir] = true; };
+      const off = (e) => { e.preventDefault(); keys[dir] = false; };
+      btn.addEventListener("touchstart", on);
+      btn.addEventListener("touchend", off);
+      btn.addEventListener("mousedown", on);
+      btn.addEventListener("mouseup", off);
+      btn.addEventListener("mouseleave", off);
     });
 
-    el.btnReset.addEventListener("click", () => {
-      state.stopRequested = true;
-      state.running = false;
-      state.turn = 0;
-      state.speakerCursor = 0;
-      state.history = [];
-      el.chat.innerHTML = "";
-      el.btnStart.disabled = false;
-      el.btnStop.disabled = true;
-      setStatus("", "Hazır");
-    });
+    document.getElementById("btnSlash").addEventListener("click", doSlash);
+    document.getElementById("btnReset").addEventListener("click", initGame);
 
-    el.btnExport.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state.history, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `ai-sohbet-odasi-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+    function update() {
+      let dx = 0, dy = 0;
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+      if (keys.left) dx -= 1;
+      if (keys.right) dx += 1;
+      if (dx || dy) {
+        const len = Math.hypot(dx, dy);
+        player.dirX = dx / len;
+        player.dirY = dy / len;
+        player.x = Math.min(W - 22, Math.max(22, player.x + player.dirX * player.speed));
+        player.y = Math.min(H - 22, Math.max(22, player.y + player.dirY * player.speed));
+      }
+      if (player.slashTimer > 0) player.slashTimer--;
 
-    el.sceneForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = el.sceneInput.value.trim();
-      if (!val) return;
-      const note = `[SAHNE] ${val}`;
-      state.history.push({ type: "scene", name: "SAHNE", content: note });
-      appendMsg({ type: "scene", content: note });
-      el.sceneInput.value = "";
-    });
+      for (const b of bots) {
+        if (b.bubbleTimer > 0 && b.alive) b.bubbleTimer--;
+        if (!b.alive) continue;
 
-    renderPersonas();
-    setStatus("", "Hazır");
+        b.moveTimer--;
+        if (b.moveTimer <= 0) {
+          b.vx = (Math.random() - 0.5) * 1.9;
+          b.vy = (Math.random() - 0.5) * 1.9;
+          b.moveTimer = 50 + Math.random() * 110;
+        }
+        b.x += b.vx;
+        b.y += b.vy;
+        if (b.x < 24 || b.x > W - 24) b.vx *= -1;
+        if (b.y < 24 || b.y > H - 24) b.vy *= -1;
+
+        // Ölü bot gördüyse raporla
+        if (!aiBusy && Date.now() - lastChatAt > 4500) {
+          const dead = bots.find(d => !d.alive && !d.reported && Math.hypot(d.x - b.x, d.y - b.y) < 110);
+          if (dead) {
+            dead.reported = true;
+            askBotAI(b, `${dead.name}'nin cesedini buldun! Kılıçlı imposter köyde.`);
+          }
+        }
+      }
+
+      // Periyodik köy sohbeti
+      if (!aiBusy && Date.now() - lastChatAt > 9500) {
+        const aliveBots = bots.filter(b => b.alive);
+        if (aliveBots.length > 0) {
+          const speaker = aliveBots[Math.floor(Math.random() * aliveBots.length)];
+          askBotAI(speaker, "Köyde gezerken elinde kılıçlı garip birinden şüphelendin.");
+        }
+      }
+    }
+
+    function drawBubble(x, y, text, color) {
+      if (!text) return;
+      ctx.font = "bold 12px -apple-system, sans-serif";
+      const pad = 8;
+      const tw = Math.min(200, ctx.measureText(text).width);
+      const bx = Math.min(W - tw - 24, Math.max(8, x - tw / 2 - pad));
+      const by = Math.max(8, y - 48);
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw + pad * 2, 26, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(text, bx + pad, by + 17, tw);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // Zemin ızgara
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.06)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 36) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y < H; y += 36) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      // Köy bölgeleri
+      for (const z of ZONES) {
+        const x = z.rx * W, y = z.ry * H, w = z.rw * W, h = z.rh * H;
+        ctx.fillStyle = z.color;
+        ctx.strokeStyle = z.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(z.name, x + 10, y + 20);
+      }
+
+      // Botlar
+      for (const b of bots) {
+        ctx.save();
+        if (!b.alive) {
+          ctx.fillStyle = "#7f1d1d";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r - 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fca5a5";
+          ctx.font = "bold 14px sans-serif";
+          ctx.fillText("✕", b.x - 5, b.y + 5);
+        } else {
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(b.name, b.x, b.y + b.r + 14);
+        ctx.textAlign = "left";
+        ctx.restore();
+
+        if (b.bubbleTimer > 0 && b.alive) {
+          drawBubble(b.x, b.y, b.bubble, b.color);
+        }
+      }
+
+      // Oyuncu (Kılıçlı Imposter)
+      ctx.save();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fef2f2";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Kılıç
+      const angle = Math.atan2(player.dirY, player.dirX) + (player.slashTimer > 0 ? Math.sin(player.slashTimer * 0.6) * 1.1 : 0);
+      ctx.translate(player.x, player.y);
+      ctx.rotate(angle);
+      ctx.fillStyle = player.slashTimer > 0 ? "#fde047" : "#e2e8f0";
+      ctx.fillRect(10, -3, player.slashTimer > 0 ? 34 : 24, 6);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(6, -7, 5, 14);
+      ctx.restore();
+
+      // Slash halkası
+      if (player.slashTimer > 0) {
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.55)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, 46, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    initGame();
+    loop();
   </script>
 </body>
 </html>
