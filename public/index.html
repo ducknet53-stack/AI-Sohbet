@@ -124,7 +124,6 @@
       border-color: #fca5a5 !important;
       font-size: 1.35rem !important;
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
-      position: relative;
     }
     .btn-slash.cd { opacity: 0.55; background: rgba(71, 85, 105, 0.85) !important; box-shadow: none; }
     .btn-reset { padding: 8px 12px; font-size: 0.78rem !important; font-weight: 700; }
@@ -133,7 +132,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(2, 6, 23, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -143,7 +142,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -151,9 +150,44 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
     }
     .modal h3 { font-size: 1.05rem; display: flex; align-items: center; gap: 8px; color: #fde68a; }
+    .defense-row { display: flex; gap: 8px; }
+    .defense-row input {
+      flex: 1;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .defense-row button {
+      background: var(--accent);
+      color: #070b12;
+      border: none;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .defense-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .jury-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
     .vote-list { display: flex; flex-direction: column; gap: 8px; }
     .vote-btn {
       width: 100%;
@@ -169,6 +203,7 @@
       cursor: pointer;
     }
     .vote-btn:hover { border-color: var(--danger); background: #261419; }
+    .vote-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     aside {
       background: var(--panel);
@@ -264,14 +299,19 @@
     </div>
     <div id="log" class="log"></div>
     <div class="tip">
-      <b>WASD / Oklar</b> ile gez, <b>Boşluk</b> ile kes (1.4s bekleme). Botlar kaçıyor, Muhtar/Dedektif karşılık verebiliyor!
+      <b>Zor Mod:</b> Kılıç 1.8s bekler, botlar hızla kaçar, Muhtar/Dedektif -18 HP vurur. Toplantıda AI jüri oylarını sayar (Muhtar = 2 oy).
     </div>
   </aside>
 
   <div id="meetingModal" class="modal-backdrop">
     <div class="modal">
-      <h3><i class="fa-solid fa-gavel"></i> Acil Toplantı — Kimi Atalım?</h3>
+      <h3><i class="fa-solid fa-gavel"></i> AI Jüri Toplantısı</h3>
       <p id="meetingNote" style="font-size:0.84rem;color:var(--muted)"></p>
+      <div class="defense-row">
+        <input id="defenseInput" type="text" placeholder="Savunman (örn: Çay ocağındaydım, kılıç bende değil!)" />
+        <button id="btnDefense">Savun</button>
+      </div>
+      <div id="juryBox" class="jury-box">Jüri oyları toplanıyor...</div>
       <div id="voteList" class="vote-list"></div>
     </div>
   </div>
@@ -288,6 +328,9 @@
     const btnMeeting = document.getElementById("btnMeeting");
     const meetingModal = document.getElementById("meetingModal");
     const meetingNote = document.getElementById("meetingNote");
+    const defenseInput = document.getElementById("defenseInput");
+    const btnDefense = document.getElementById("btnDefense");
+    const juryBox = document.getElementById("juryBox");
     const voteList = document.getElementById("voteList");
 
     let W = 800, H = 560;
@@ -319,14 +362,14 @@
     ];
 
     const BOT_DEFS = [
-      { name: "Mantıkçı", color: "#38bdf8", model: "openai/gpt-oss-20b", role: "runner", speed: 2.35, persona: "Köydeki Mantıkçı'sın. Kısa, alaycı, 1 emojili cümle yaz." },
-      { name: "Kaotik", color: "#f97316", model: "qwen/qwen3.8-27b", role: "runner", speed: 2.65, persona: "Köydeki Kaotik'sin. Kaçarken 1 kısa emojili şaka/suçlama at." },
-      { name: "Dedektif", color: "#a78bfa", model: "openai/gpt-oss-20b", role: "fighter", speed: 2.15, persona: "Köydeki Dedektif'sin. Kılıçlıyı ifşa eden 1 kısa cümle yaz." },
-      { name: "Muhtar", color: "#34d399", model: "openai/gpt-oss-20b", role: "fighter", speed: 2.05, persona: "Köyün Muhtar'ısın. Savunmaya geçen 1 kısa cümle yaz." }
+      { name: "Mantıkçı", color: "#38bdf8", model: "openai/gpt-oss-20b", role: "runner", speed: 2.75, persona: "Köydeki Mantıkçı'sın. Kısa, sert, 1 emojili cümle yaz." },
+      { name: "Kaotik", color: "#f97316", model: "qwen/qwen3.8-27b", role: "runner", speed: 3.05, persona: "Köydeki Kaotik'sin. Hızlı kaçarken 1 kısa emojili suçlama at." },
+      { name: "Dedektif", color: "#a78bfa", model: "openai/gpt-oss-20b", role: "fighter", speed: 2.55, persona: "Köydeki Dedektif'sin. Kılıçlıyı kovalayan 1 kısa cümle yaz." },
+      { name: "Muhtar", color: "#34d399", model: "openai/gpt-oss-20b", role: "fighter", speed: 2.4, persona: "Köyün Muhtar'ısın. Oylamada sert konuşan 1 kısa cümle yaz." }
     ];
 
     const player = {
-      x: 120, y: 120, r: 16, speed: 3.6,
+      x: 120, y: 120, r: 16, speed: 3.65,
       dirX: 1, dirY: 0,
       slashTimer: 0, slashCooldown: 0,
       hp: 100, kills: 0, gameOver: false
@@ -334,6 +377,8 @@
 
     let bots = [];
     let meetingOpen = false;
+    let juryVotes = {};
+    let defenseUsed = false;
     let aiBusy = false;
     let lastChatAt = 0;
     const keys = { up: false, down: false, left: false, right: false };
@@ -362,6 +407,8 @@
 
     function initGame() {
       meetingOpen = false;
+      juryVotes = {};
+      defenseUsed = false;
       meetingModal.classList.remove("open");
       player.x = Math.max(60, W * 0.18);
       player.y = Math.max(60, H * 0.68);
@@ -376,18 +423,37 @@
         ...d,
         x: W * (0.25 + (i % 2) * 0.45),
         y: H * (0.22 + Math.floor(i / 2) * 0.42),
-        vx: (Math.random() - 0.5) * 1.6,
-        vy: (Math.random() - 0.5) * 1.6,
+        vx: (Math.random() - 0.5) * 2.1,
+        vy: (Math.random() - 0.5) * 2.1,
         r: 15,
         alive: true,
         reported: false,
         attackCd: 0,
         bubble: "",
         bubbleTimer: 0,
-        moveTimer: 35 + Math.random() * 60
+        moveTimer: 30 + Math.random() * 50
       }));
       updateBadges();
-      addLog("Yeni tur! Botlar kaçıyor, Muhtar ve Dedektif karşılık verebilir. ⚔️", "sys");
+      addLog("Zor mod aktif! AI jüri artık savunmana göre oy veriyor. ⚖️", "sys");
+    }
+
+    async function callChat(model, systemPrompt, userPrompt, maxTokens = 110) {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          temperature: 0.85,
+          max_tokens: maxTokens,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "API hatası");
+      return (data.content || "").trim();
     }
 
     async function askBotAI(bot, eventText) {
@@ -395,21 +461,7 @@
       aiBusy = true;
       aiState.textContent = `${bot.name}...`;
       try {
-        const res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: bot.model,
-            temperature: 0.9,
-            max_tokens: 120,
-            messages: [
-              { role: "system", content: bot.persona },
-              { role: "user", content: `${eventText} Kısa tek cümle ve 1-2 emojiyle tepki ver.` }
-            ]
-          })
-        });
-        const data = await res.json();
-        const text = (data.content || "Kılıçlı biri var! 😱").slice(0, 140);
+        const text = (await callChat(bot.model, bot.persona, `${eventText} Kısa tek cümle ve 1-2 emoji yaz.`)).slice(0, 140) || "Kılıçlı biri var! 😱";
         bot.bubble = text;
         bot.bubbleTimer = 240;
         addLog(text, "msg", bot.name, bot.color);
@@ -425,50 +477,128 @@
       }
     }
 
+    async function computeJuryVotes(reason, defenseText = "") {
+      const aliveBots = bots.filter(b => b.alive);
+      const names = ["Kılıçlı Adam", ...aliveBots.map(b => b.name)];
+      juryVotes = {};
+      juryBox.innerHTML = "Jüri oylarını hesaplıyor...";
+
+      for (const b of aliveBots) {
+        const weight = b.name === "Muhtar" ? 2 : 1;
+        const others = names.filter(n => n !== b.name);
+        let target = "Kılıçlı Adam";
+        let line = "";
+
+        try {
+          const prompt =
+            `Olay: ${reason}. Oyuncunun savunması: "${defenseText || "Yok"}". ` +
+            `Kime oy veriyorsun? Sadece şu listeden bir isim seç: ${others.join(", ")}. ` +
+            `İlk satıra İSİM, ikinci satıra 1 kısa gerekçe yaz.`;
+          const out = await callChat(b.model, b.persona, prompt, 90);
+          const found = others.find(n => out.toLowerCase().includes(n.toLowerCase()));
+          if (found) target = found;
+          line = out.split("\n").slice(1).join(" ").trim() || "Şüpheli hareketler gördüm.";
+        } catch (_) {
+          target = player.kills >= 1 ? "Kılıçlı Adam" : (aliveBots[0]?.name || "Kılıçlı Adam");
+          line = "Telsiz parazitli, en şüpheliye verdim.";
+        }
+
+        juryVotes[b.name] = { target, weight, line };
+      }
+
+      renderJuryBox();
+    }
+
+    function renderJuryBox() {
+      const rows = Object.entries(juryVotes).map(([voter, v]) => {
+        const wText = v.weight > 1 ? ` (${v.weight} oy)` : "";
+        return `<div><b>${voter}${wText}</b> → <span style="color:#fca5a5">${v.target}</span>: ${v.line}</div>`;
+      });
+      juryBox.innerHTML = rows.join("") || "Oy yok.";
+    }
+
     function openMeeting(reason) {
       if (meetingOpen || player.gameOver) return;
       const aliveBots = bots.filter(b => b.alive);
       if (aliveBots.length === 0) return;
 
       meetingOpen = true;
+      defenseUsed = false;
+      defenseInput.value = "";
+      defenseInput.disabled = false;
+      btnDefense.disabled = false;
       btnMeeting.disabled = true;
-      meetingNote.textContent = reason;
+      meetingNote.textContent = `${reason} (Senin oyun 1 oy sayılır, Muhtar 2 oy.)`;
       voteList.innerHTML = "";
 
       const candidates = [
-        ...aliveBots.map(b => ({ label: b.name, sub: b.role === "fighter" ? "Savunmacı" : "Köylü", isPlayer: false, bot: b })),
-        { label: "Kılıçlı Adam (Sen)", sub: "Şüpheli", isPlayer: true }
+        ...aliveBots.map(b => ({ label: b.name, key: b.name, sub: b.name === "Muhtar" ? "Muhtar (2 oy)" : "Köylü", isPlayer: false, bot: b })),
+        { label: "Kılıçlı Adam (Sen)", key: "Kılıçlı Adam", sub: "Şüpheli", isPlayer: true }
       ];
 
       for (const c of candidates) {
         const btn = document.createElement("button");
         btn.className = "vote-btn";
         btn.innerHTML = `<span>${c.label}</span><span style="font-size:0.75rem;color:var(--muted)">${c.sub}</span>`;
-        btn.onclick = () => resolveMeeting(c);
+        btn.onclick = () => resolveMeeting(c, reason);
         voteList.appendChild(btn);
       }
 
       meetingModal.classList.add("open");
-      askBotAI(aliveBots[0], `Acil toplantı çağrıldı: ${reason} Kılıçlı kim sence?`);
+      computeJuryVotes(reason, "");
     }
 
-    function resolveMeeting(choice) {
+    btnDefense.addEventListener("click", async () => {
+      if (defenseUsed || !meetingOpen) return;
+      const txt = defenseInput.value.trim();
+      if (!txt) return;
+      defenseUsed = true;
+      defenseInput.disabled = true;
+      btnDefense.disabled = true;
+      addLog(`Savunman: "${txt}"`, "sys");
+      await computeJuryVotes(meetingNote.textContent, txt);
+    });
+
+    function resolveMeeting(playerChoice, reason) {
+      const tally = {};
+      const addVote = (key, weight) => {
+        tally[key] = (tally[key] || 0) + weight;
+      };
+
+      addVote(playerChoice.key, 1);
+      for (const v of Object.values(juryVotes)) {
+        addVote(v.target, v.weight);
+      }
+
+      const sorted = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      const summary = sorted.map(([k, n]) => `${k}: ${n}`).join(" • ");
+      addLog(`🗳️ Oylar: ${summary}`, "sys");
+
       meetingModal.classList.remove("open");
       meetingOpen = false;
       updateBadges();
 
-      if (choice.isPlayer) {
-        player.gameOver = true;
-        addLog("🚨 Köy oylaması seni yakaladı! Imposter elendi.", "kill");
+      if (sorted.length >= 2 && sorted[0][1] === sorted[1][1]) {
+        addLog("⚖️ Oylar eşit çıktı! Kimse atılmadı, oyun devam ediyor.", "sys");
         return;
       }
 
-      choice.bot.alive = false;
-      choice.bot.bubble = "🗳️";
-      choice.bot.bubbleTimer = 999;
-      player.kills++;
-      addLog(`🗳️ Oylama sonucu ${choice.bot.name} köyden atıldı!`, "sys");
-      updateBadges();
+      const elected = sorted[0][0];
+      if (elected === "Kılıçlı Adam") {
+        player.gameOver = true;
+        addLog("🚨 Jüri seni mahkum etti! Imposter yakalandı.", "kill");
+        return;
+      }
+
+      const bot = bots.find(b => b.name === elected && b.alive);
+      if (bot) {
+        bot.alive = false;
+        bot.bubble = "🗳️";
+        bot.bubbleTimer = 999;
+        player.kills++;
+        addLog(`🗳️ ${bot.name} köyden atıldı!`, "sys");
+        updateBadges();
+      }
 
       if (bots.every(b => !b.alive)) {
         player.gameOver = true;
@@ -479,13 +609,13 @@
     function doSlash() {
       if (player.gameOver || meetingOpen || player.slashCooldown > 0) return;
       player.slashTimer = 16;
-      player.slashCooldown = 84;
+      player.slashCooldown = 108; // ~1.8s
 
       let hit = false;
       for (const b of bots) {
         if (!b.alive) continue;
         const dist = Math.hypot(b.x - player.x, b.y - player.y);
-        if (dist < 66) {
+        if (dist < 62) {
           b.alive = false;
           b.bubble = "💀";
           b.bubbleTimer = 999;
@@ -494,11 +624,11 @@
           addLog(`⚔️ ${b.name} yere serildi!`, "kill");
           updateBadges();
 
-          const witness = bots.find(o => o.alive && Math.hypot(o.x - b.x, o.y - b.y) < 280);
+          const witness = bots.find(o => o.alive && Math.hypot(o.x - b.x, o.y - b.y) < 310);
           if (witness) {
             askBotAI(witness, `${b.name} kesildi! Kılıçlı adamdan kaç ve suçla.`);
-            if (Math.random() < 0.45) {
-              setTimeout(() => openMeeting(`${witness.name} ceset gördü!`), 900);
+            if (Math.random() < 0.65) {
+              setTimeout(() => openMeeting(`${witness.name} ceset gördü!`), 800);
             }
           }
           break;
@@ -506,7 +636,7 @@
       }
 
       if (!hit && bots.some(b => b.alive)) {
-        addLog("Kılıç boşa sallandı! Cooldown başladı.", "sys");
+        addLog("Kılıç boşa sallandı! 1.8s bekleme.", "sys");
       }
       if (bots.every(b => !b.alive)) {
         player.gameOver = true;
@@ -515,6 +645,7 @@
     }
 
     window.addEventListener("keydown", (e) => {
+      if (meetingOpen && e.target === defenseInput) return;
       if (e.code === "ArrowUp" || e.code === "KeyW") keys.up = true;
       if (e.code === "ArrowDown" || e.code === "KeyS") keys.down = true;
       if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
@@ -575,28 +706,27 @@
 
         const distToPlayer = Math.hypot(player.x - b.x, player.y - b.y);
 
-        if (distToPlayer < 175) {
+        if (distToPlayer < 210) {
           let dirX = (b.x - player.x) / (distToPlayer || 1);
           let dirY = (b.y - player.y) / (distToPlayer || 1);
 
-          // Sınıra yakınsa köşeye sıkışmamak için merkeze doğru hafif yönlendir
-          const margin = 65;
-          if (b.x < margin) dirX += 1.2;
-          if (b.x > W - margin) dirX -= 1.2;
-          if (b.y < margin) dirY += 1.2;
-          if (b.y > H - (PAD_BOTTOM + 30)) dirY -= 1.2;
+          const margin = 70;
+          if (b.x < margin) dirX += 1.35;
+          if (b.x > W - margin) dirX -= 1.35;
+          if (b.y < margin) dirY += 1.35;
+          if (b.y > H - (PAD_BOTTOM + 35)) dirY -= 1.35;
 
           const norm = Math.hypot(dirX, dirY) || 1;
-          const mult = (b.role === "fighter" && distToPlayer < 95) ? 0.5 : 1;
+          const mult = (b.role === "fighter" && distToPlayer < 105) ? 0.55 : 1.05;
           b.vx = (dirX / norm) * b.speed * mult;
           b.vy = (dirY / norm) * b.speed * mult;
 
-          if (b.role === "fighter" && distToPlayer < 52 && b.attackCd === 0) {
-            b.attackCd = 75;
-            player.hp = Math.max(0, player.hp - 14);
+          if (b.role === "fighter" && distToPlayer < 58 && b.attackCd === 0) {
+            b.attackCd = 65;
+            player.hp = Math.max(0, player.hp - 18);
             b.bubble = "🛡️💥";
             b.bubbleTimer = 110;
-            addLog(`🛡️ ${b.name} karşı saldırı yaptı! (-14 HP)`, "kill");
+            addLog(`🛡️ ${b.name} sert darbe vurdu! (-18 HP)`, "kill");
             updateBadges();
             if (player.hp <= 0) {
               player.gameOver = true;
@@ -609,29 +739,28 @@
           if (b.moveTimer <= 0) {
             b.vx = (Math.random() - 0.5) * b.speed;
             b.vy = (Math.random() - 0.5) * b.speed;
-            b.moveTimer = 45 + Math.random() * 90;
+            b.moveTimer = 35 + Math.random() * 75;
           }
         }
 
         b.x += b.vx;
         b.y += b.vy;
 
-        // Sert sınır + sekme
         if (b.x < PAD_X || b.x > W - PAD_X) b.vx *= -1;
         if (b.y < PAD_TOP || b.y > H - PAD_BOTTOM) b.vy *= -1;
         clampPos(b);
 
-        if (!aiBusy && Date.now() - lastChatAt > 5000) {
-          const dead = bots.find(d => !d.alive && !d.reported && Math.hypot(d.x - b.x, d.y - b.y) < 110);
+        if (!aiBusy && Date.now() - lastChatAt > 4500) {
+          const dead = bots.find(d => !d.alive && !d.reported && Math.hypot(d.x - b.x, d.y - b.y) < 120);
           if (dead) {
             dead.reported = true;
             askBotAI(b, `${dead.name}'nin cesedini buldun!`);
-            setTimeout(() => openMeeting(`${b.name} ${dead.name}'nin cesedini raporladı!`), 700);
+            setTimeout(() => openMeeting(`${b.name} ${dead.name}'nin cesedini raporladı!`), 650);
           }
         }
       }
 
-      if (!aiBusy && Date.now() - lastChatAt > 9500) {
+      if (!aiBusy && Date.now() - lastChatAt > 9000) {
         const aliveBots = bots.filter(b => b.alive);
         if (aliveBots.length > 0) {
           const speaker = aliveBots[Math.floor(Math.random() * aliveBots.length)];
